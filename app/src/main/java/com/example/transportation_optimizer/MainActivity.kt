@@ -175,7 +175,6 @@ fun TransportOptimizerApp() {
     // Initialize location from Activity companion
     LaunchedEffect(Unit) {
         viewModel.updateLocation(MainActivity.initialLat, MainActivity.initialLon)
-        // Don't load all data eagerly — let each screen load its own data
     }
 
     // Navigation callbacks

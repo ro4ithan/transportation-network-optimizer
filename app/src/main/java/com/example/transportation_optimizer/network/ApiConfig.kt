@@ -1,16 +1,18 @@
 package com.example.transportation_optimizer.network
 
-object ApiConfig {
-    // ============================================
-    // 🔑 API Keys — Replace with your keys
-    // ============================================
-    const val TOMTOM_API_KEY = "U6eVetLmT6BNRiS9GRXCqglqdfSofaSO"
-    const val OPENWEATHER_API_KEY = "e3e54f274b35a3798aa50e320859e2c2"
-    const val TRANSITLAND_API_KEY = "r8YhUxgPyCydbpvZ0Hnlb9KupXsC6NuG"
+import com.example.transportation_optimizer.BuildConfig
 
-    // ============================================
+object ApiConfig {
+    // ====
+    // 🔑 API Keys — loaded from local.properties (not committed to git)
+    // ====
+    val TOMTOM_API_KEY: String = BuildConfig.TOMTOM_API_KEY
+    val OPENWEATHER_API_KEY: String = BuildConfig.OPENWEATHER_API_KEY
+    val TRANSITLAND_API_KEY: String = BuildConfig.TRANSITLAND_API_KEY
+
+    // ====
     // 🌐 Base URLs
-    // ============================================
+    // ====
     object BaseUrls {
         const val TOMTOM_TRAFFIC = "https://api.tomtom.com/traffic/services/4/"
         const val TOMTOM_ROUTING = "https://api.tomtom.com/routing/1/"
@@ -23,9 +25,9 @@ object ApiConfig {
         const val GITHUB_RAW = "https://raw.githubusercontent.com/"
     }
 
-    // ============================================
+    // ====
     // 📍 Default Location (Sioux Falls, SD)
-    // ============================================
+    // ====
     object DefaultLocation {
         const val LATITUDE = 43.5460
         const val LONGITUDE = -96.7313
@@ -34,9 +36,9 @@ object ApiConfig {
         const val COUNTRY = "US"
     }
 
-    // ============================================
+    // ====
     // ⚙️ API Limits & Timeouts
-    // ============================================
+    // ====
     object Limits {
         const val TOMTOM_DAILY_LIMIT = 2500
         const val OPENWEATHER_DAILY_LIMIT = 1000

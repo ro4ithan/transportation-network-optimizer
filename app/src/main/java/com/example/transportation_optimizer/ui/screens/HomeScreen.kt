@@ -55,6 +55,7 @@ import org.osmdroid.util.GeoPoint
 
 
 @Composable
+
 fun HomeScreen(
     viewModel: MainViewModel,
     onSearchClick: () -> Unit = {},
