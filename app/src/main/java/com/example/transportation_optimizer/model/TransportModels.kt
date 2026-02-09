@@ -231,27 +231,7 @@ data class VehicleRoute(
 // ============================================
 // Navigation Models
 // ============================================
-
-data class NavigationWaypoint(
-    val latitude: Double,
-    val longitude: Double,
-    val instruction: String,
-    val distanceToNext: Double,
-    val turnType: String,
-    val streetName: String = ""
-)
-
-data class NavigationState(
-    val isNavigating: Boolean = false,
-    val currentRoute: Route? = null,
-    val currentSegmentIndex: Int = 0,
-    val currentLocation: Location? = null,
-    val distanceToNextTurn: Double = 0.0,
-    val nextInstruction: String = "",
-    val isOffRoute: Boolean = false,
-    val estimatedTimeRemaining: Double = 0.0,
-    val distanceRemaining: Double = 0.0
-)
+@Serializable
 
 // ============================================
 // Route Performance / History
@@ -273,6 +253,7 @@ data class RoutePerformance(
 // Dashboard Stats
 // ============================================
 
+@Serializable
 data class DashboardStats(
     val totalRoutesOptimized: Int = 0,
     val totalDistanceSaved: Double = 0.0,
@@ -282,4 +263,163 @@ data class DashboardStats(
     val networkEdges: Int = 0,
     val avgCongestion: CongestionLevel = CongestionLevel.FREE_FLOW,
     val transitRoutes: Int = 0
+)
+
+// ============================================
+// Weather & Smart Mobility Models
+// ============================================
+
+@Serializable
+data class WeatherCondition(
+    val timestamp: Long,
+    val temperature: Double,        // Celsius
+    val humidity: Double,           // Percentage
+    val windSpeed: Double,          // km/h
+    val visibility: Double,         // km
+    val precipitation: Double,      // mm
+    val condition: WeatherType = WeatherType.CLEAR,
+    val roadSurfaceCondition: RoadCondition = RoadCondition.DRY
+)
+
+@Serializable
+enum class WeatherType {
+    CLEAR, CLOUDY, RAIN, HEAVY_RAIN, SNOW, FOG, STORM, WIND, HAIL, SLEET, DRIZZLE, SNOWY
+}
+
+@Serializable
+enum class RoadCondition {
+    DRY, WET, ICY, FLOODED, SNOW_COVERED, SNOWY
+}
+
+@Serializable
+data class SocialSentiment(
+    val timestamp: Long,
+    val source: String,             // "twitter", "waze", "google_reviews"
+    val text: String,
+    val sentiment: SentimentLevel,
+    val relevantSegmentId: String,  // links to traffic segment
+    val keywords: List<String> = emptyList(),
+    val location: String = ""
+)
+
+@Serializable
+enum class SentimentLevel {
+    VERY_NEGATIVE, NEGATIVE, NEUTRAL, POSITIVE, VERY_POSITIVE
+}
+
+@Serializable
+data class SmartMobilityData(
+    val timestamp: Long,
+    val segmentId: String,
+    val trafficData: TrafficDataPoint,
+    val weather: WeatherCondition,
+    val sentiments: List<SocialSentiment> = emptyList(),
+    val mobilityScore: Double = 0.0  // 0.0 (worst) to 1.0 (best)
+)
+
+// ============================================
+// Time Window Optimization Models
+// ============================================
+
+@Serializable
+data class TimeWindow(
+    val startTime: Long,    // epoch millis
+    val endTime: Long,      // epoch millis
+    val penalty: Double = 0.0  // penalty for late arrival
+)
+
+@Serializable
+data class DeliveryWithTimeWindow(
+    val id: String,
+    val location: Location,
+    val demand: Double,
+    val timeWindow: TimeWindow,
+    val serviceTime: Double = 10.0,  // minutes to complete delivery
+    val priority: Int = 1
+)
+
+@Serializable
+data class TimeWindowVRPSolution(
+    val routes: List<TimeWindowVehicleRoute>,
+    val totalDistance: Double,
+    val totalTime: Double,
+    val totalPenalty: Double = 0.0,
+    val onTimeDeliveries: Int = 0,
+    val lateDeliveries: Int = 0,
+    val unservedDeliveries: List<DeliveryWithTimeWindow> = emptyList()
+)
+
+@Serializable
+data class TimeWindowVehicleRoute(
+    val vehicle: Vehicle,
+    val stops: List<ScheduledStop>,
+    val totalDistance: Double,
+    val totalLoad: Double,
+    val totalPenalty: Double = 0.0
+)
+
+@Serializable
+data class ScheduledStop(
+    val delivery: DeliveryWithTimeWindow,
+    val arrivalTime: Long,
+    val departureTime: Long,
+    val isOnTime: Boolean,
+    val waitTime: Double = 0.0,   // minutes waiting if arrived early
+    val lateBy: Double = 0.0      // minutes late
+)
+
+// ============================================
+// API Response Models
+// ============================================
+
+@Serializable
+data class RouteResult(
+    val totalDistance: Double,       // km
+    val totalTime: Double,          // minutes
+    val trafficDelay: Double = 0.0, // minutes
+    val waypoints: List<NavigationWaypoint> = emptyList(),
+    val departureTime: String = "",
+    val arrivalTime: String = ""
+)
+
+@Serializable
+data class SearchResult(
+    val name: String,
+    val latitude: Double,
+    val longitude: Double,
+    val category: String = "",
+    val address: String = ""
+)
+
+enum class NavigationStatus {
+    IDLE, NAVIGATING, REROUTING, ARRIVED, OFF_ROUTE
+}
+@Serializable
+data class NavigationWaypoint(
+    val lat: Double = 0.0,
+    val lon: Double = 0.0,
+    val instruction: String = "",
+    val streetName: String = "",
+    val distance: Double = 0.0,
+    val turnType: String = "straight"
+)
+data class NavigationState(
+    val isNavigating: Boolean = false,
+    val currentRoute: Route? = null,
+    val currentSegmentIndex: Int = 0,
+    val currentLocation: Location? = null,
+    val distanceToNextTurn: Double = 0.0,
+    val nextInstruction: String = "",
+    val isOffRoute: Boolean = false,
+    val estimatedTimeRemaining: Double = 0.0,
+    val distanceRemaining: Double = 0.0,
+    val status: NavigationStatus = NavigationStatus.IDLE,
+    val currentInstruction: String = "",
+    val estimatedTimeArrival: Double = 0.0,
+    val currentSpeed: Double = 0.0,
+    val currentBearing: Double = 0.0,
+    val progress: Float = 0f,
+    val currentLat: Double = 43.6532,
+    val currentLon: Double = -79.3832,
+    val upcomingWaypoints: List<NavigationWaypoint> = emptyList()
 )

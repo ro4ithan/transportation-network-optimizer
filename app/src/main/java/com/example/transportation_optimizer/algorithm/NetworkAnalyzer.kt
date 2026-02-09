@@ -33,7 +33,7 @@ class NetworkAnalyzer {
         pq.add(Pair(sourceId, 0.0))
 
         while (pq.isNotEmpty()) {
-            val (current, dist) = pq.poll()
+            val (current, dist) = pq.poll() ?: break
             if (current in visited) continue
             visited.add(current)
 
